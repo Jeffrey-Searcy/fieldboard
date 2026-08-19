@@ -8,6 +8,20 @@ It's deliberately small: **one local JSON file, Node built-ins only, no database
 Your data never leaves your machine. A browser UI and a matching command-line tool both edit
 the same board.
 
+## Screenshots
+
+The board keeps active priorities, blockers, and finished outcomes on one page:
+
+![Fieldboard main board](docs/screenshots/board.png)
+
+**Copy update** turns the current board into a clean, human-readable status message:
+
+![Copy daily update dialog](docs/screenshots/daily-update.png)
+
+**Browse archive** keeps every completed task searchable, grouped by month and day:
+
+![Completed-work archive](docs/screenshots/archive.png)
+
 ## Features
 
 - **Today / Next / Blocked / Done** columns for every task
