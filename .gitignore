@@ -1,0 +1,24 @@
+# Dependencies & generated browser build.
+node_modules/
+dist/
+
+# Your live board is private — it holds your real work, names, and links.
+# The repo ships data/board.sample.json instead; copy it to board.json locally.
+data/board.json
+data/*.tmp
+data/*.bak
+
+# Local process output.
+*.log
+*.pid
+
+# Agent / frontend-iteration tooling and their large artifacts (machine-local).
+.frontend-loop/
+.frontend-loop-completed-archive/
+.frontend-loop-prev-*/
+.playwright-cli/
+planning_artifacts/
+output/
+
+# OS
+.DS_Store

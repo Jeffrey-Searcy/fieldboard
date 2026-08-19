@@ -1,0 +1,11 @@
+# Keep local state, evidence, and development artifacts out of the image.
+.git
+.frontend-loop
+.playwright-cli
+data
+dist
+node_modules
+output
+planning_artifacts
+test
+npm-debug.log

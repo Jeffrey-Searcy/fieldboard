@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 3,
+  "profile": {
+    "name": "Sam Rivera",
+    "role": "Software Engineer",
+    "audience": ["Team Lead", "Product Manager"],
+    "timeZone": "America/New_York"
+  },
+  "projects": [
+    {
+      "id": "project_website_redesign",
+      "title": "Website Redesign",
+      "outcome": "Ship a faster, cleaner marketing site that lifts sign-ups.",
+      "color": "blue",
+      "createdAt": "2026-08-03T13:00:00.000Z"
+    },
+    {
+      "id": "project_api_v2",
+      "title": "API v2",
+      "outcome": "Move the public API to v2 with stable, documented endpoints.",
+      "color": "green",
+      "createdAt": "2026-08-03T13:05:00.000Z"
+    },
+    {
+      "id": "project_onboarding",
+      "title": "Onboarding Flow",
+      "outcome": "Get new users to their first success in under five minutes.",
+      "color": "orange",
+      "createdAt": "2026-08-04T14:00:00.000Z"
+    },
+    {
+      "id": "project_reliability",
+      "title": "Reliability",
+      "outcome": "Cut error rates and make on-call quiet.",
+      "color": "rose",
+      "createdAt": "2026-08-05T14:00:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_hero_redesign",
+      "projectId": "project_website_redesign",
+      "title": "Rebuild the homepage hero section",
+      "outcome": "A responsive hero that loads under one second on mobile.",
+      "nextAction": "Wire the new hero component to the CMS copy fields.",
+      "status": "today",
+      "priority": "P1",
+      "dueDate": "2026-08-21",
+      "createdAt": "2026-08-17T13:30:00.000Z",
+      "updatedAt": "2026-08-18T15:10:00.000Z",
+      "completedAt": null,
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [],
+      "updates": [
+        {
+          "id": "update_hero_1",
+          "text": "Static layout matches the design. Hooking up real content next.",
+          "createdAt": "2026-08-18T15:10:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "task_rate_limit",
+      "projectId": "project_api_v2",
+      "title": "Add rate limiting to public endpoints",
+      "outcome": "Every public endpoint returns 429 past the documented limit.",
+      "nextAction": "Add the limiter middleware to the auth and search routes.",
+      "status": "today",
+      "priority": "P0",
+      "dueDate": "2026-08-20",
+      "createdAt": "2026-08-17T14:00:00.000Z",
+      "updatedAt": "2026-08-18T16:00:00.000Z",
+      "completedAt": null,
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [],
+      "updates": []
+    },
+    {
+      "id": "task_welcome_email",
+      "projectId": "project_onboarding",
+      "title": "Send a welcome email on sign-up",
+      "outcome": "New users get a clear first-step email within one minute.",
+      "nextAction": "Draft the email copy and confirm the trigger event fires.",
+      "status": "next",
+      "priority": "P2",
+      "dueDate": null,
+      "createdAt": "2026-08-16T13:00:00.000Z",
+      "updatedAt": "2026-08-16T13:00:00.000Z",
+      "completedAt": null,
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [],
+      "updates": []
+    },
+    {
+      "id": "task_search_pagination",
+      "projectId": "project_api_v2",
+      "title": "Paginate the search endpoint",
+      "outcome": "Search returns pages of 20 with stable cursors.",
+      "nextAction": "Agree on the cursor format with the mobile team.",
+      "status": "next",
+      "priority": "P2",
+      "dueDate": null,
+      "createdAt": "2026-08-16T13:15:00.000Z",
+      "updatedAt": "2026-08-16T13:15:00.000Z",
+      "completedAt": null,
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [],
+      "updates": []
+    },
+    {
+      "id": "task_sso",
+      "projectId": "project_onboarding",
+      "title": "Enable single sign-on for new accounts",
+      "outcome": "Users can create an account with one company login.",
+      "nextAction": "Wait for the identity provider sandbox credentials.",
+      "status": "blocked",
+      "priority": "P1",
+      "dueDate": null,
+      "createdAt": "2026-08-14T13:00:00.000Z",
+      "updatedAt": "2026-08-18T14:30:00.000Z",
+      "completedAt": null,
+      "blockedAt": "2026-08-18T14:30:00.000Z",
+      "blocker": {
+        "reason": "The identity provider sandbox is not provisioned yet.",
+        "ask": "Ask platform team to create the sandbox tenant and share test credentials."
+      },
+      "proof": [],
+      "updates": [
+        {
+          "id": "update_sso_1",
+          "text": "Login button and redirect are built. Cannot test end to end without sandbox creds.",
+          "createdAt": "2026-08-18T14:30:00.000Z"
+        }
+      ]
+    },
+    {
+      "id": "task_error_budget",
+      "projectId": "project_reliability",
+      "title": "Set up an error-budget dashboard",
+      "outcome": "One dashboard shows error rate against the monthly budget.",
+      "nextAction": "Share the dashboard link in the team channel.",
+      "status": "done",
+      "priority": "P2",
+      "dueDate": null,
+      "createdAt": "2026-08-10T13:00:00.000Z",
+      "updatedAt": "2026-08-18T12:00:00.000Z",
+      "completedAt": "2026-08-18T12:00:00.000Z",
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [
+        {
+          "id": "proof_error_budget_1",
+          "label": "Dashboard",
+          "url": "https://example.com/dashboards/error-budget",
+          "addedAt": "2026-08-18T12:00:00.000Z"
+        }
+      ],
+      "updates": []
+    },
+    {
+      "id": "task_ci_speed",
+      "projectId": "project_reliability",
+      "title": "Cut the CI pipeline time in half",
+      "outcome": "Pull-request checks finish in under six minutes.",
+      "nextAction": "Turn on the shared dependency cache.",
+      "status": "done",
+      "priority": "P2",
+      "dueDate": null,
+      "createdAt": "2026-08-07T13:00:00.000Z",
+      "updatedAt": "2026-08-14T17:00:00.000Z",
+      "completedAt": "2026-08-14T17:00:00.000Z",
+      "blockedAt": null,
+      "blocker": null,
+      "proof": [
+        {
+          "id": "proof_ci_speed_1",
+          "label": "Pull request",
+          "url": "https://example.com/repo/pull/482",
+          "addedAt": "2026-08-14T17:00:00.000Z"
+        }
+      ],
+      "updates": []
+    }
+  ],
+  "activity": [
+    {
+      "id": "activity_1",
+      "taskId": "task_error_budget",
+      "type": "done",
+      "message": "Marked \"Set up an error-budget dashboard\" done.",
+      "createdAt": "2026-08-18T12:00:00.000Z"
+    },
+    {
+      "id": "activity_2",
+      "taskId": "task_sso",
+      "type": "block",
+      "message": "Blocked \"Enable single sign-on for new accounts\": waiting on sandbox credentials.",
+      "createdAt": "2026-08-18T14:30:00.000Z"
+    },
+    {
+      "id": "activity_3",
+      "taskId": "task_hero_redesign",
+      "type": "progress",
+      "message": "Progress on \"Rebuild the homepage hero section\": static layout done.",
+      "createdAt": "2026-08-18T15:10:00.000Z"
+    }
+  ],
+  "supervisorNotes": [],
+  "supervisorGameScores": []
+}

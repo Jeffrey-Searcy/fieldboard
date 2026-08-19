@@ -1,0 +1,19 @@
+{
+  "name": "fieldboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "board": "BOARD_URL=http://127.0.0.1:4178 node scripts/board.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "dev": "BOARD_HOST=127.0.0.1 BOARD_PORT=4178 BOARD_DATA_FILE=./data/board.json BOARD_ASSET_DIR=./public node src/index.mjs",
+    "lint": "node scripts/check.mjs",
+    "start": "BOARD_HOST=127.0.0.1 BOARD_PORT=4178 BOARD_DATA_FILE=./data/board.json BOARD_ASSET_DIR=./dist node src/index.mjs",
+    "test": "node --test",
+    "typecheck": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,250 @@
+<!doctype html>
+<!--
+  Fieldboard browser shell.
+  The page uses a quiet enterprise work-list layout for current and completed work.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#08090b" />
+    <title>Fieldboard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Fonts come from the local system stack: the server CSP is style-src 'self',
+         and this board must render fully offline over Tailscale. Inter is used
+         when installed locally; otherwise SF Pro / Segoe UI render near-identically. -->
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#work">Skip to work</a>
+
+    <header class="app-header">
+      <a class="brand" href="#work" aria-label="Fieldboard work overview">
+        <span class="brand-avatar" aria-hidden="true">FB</span>
+        <span>Fieldboard</span>
+      </a>
+      <div class="header-actions">
+        <span id="todayLabel" class="today-label" aria-label="Today's date"></span>
+        <button class="button application-update" id="applicationUpdateButton" type="button" hidden>Update available · Reload</button>
+        <button class="button button-secondary" id="dailyUpdateButton" type="button">Copy update</button>
+        <button class="button button-secondary" id="addProjectButton" type="button">New project</button>
+        <button class="button button-primary" id="addTaskButton" type="button">Add work</button>
+      </div>
+    </header>
+
+    <main class="page-shell" id="work">
+      <section class="page-heading" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">Work overview</p>
+          <h1 id="pageTitle">Current work and finished outcomes</h1>
+          <p class="page-description">Active priorities stay in view first. Finished work stays beside them for fast status checks.</p>
+        </div>
+        <div class="project-filters" id="projectFilters" aria-label="Filter tasks by project"></div>
+      </section>
+
+      <section class="summary-row" aria-label="Work summary">
+        <article><span class="summary-dot dot-blue" aria-hidden="true"></span><strong id="todayCount">0</strong><span>Working now</span></article>
+        <article><span class="summary-dot dot-green" aria-hidden="true"></span><strong id="weekDone">0</strong><span>Done this week</span></article>
+        <article><span class="summary-dot dot-red" aria-hidden="true"></span><strong id="blockedCount">0</strong><span>Blocked</span></article>
+        <span class="updates-count"><strong id="weekProgress">0</strong> updates this week</span>
+      </section>
+
+      <div class="board-grid">
+        <div class="board-main">
+          <section class="work-panel" aria-labelledby="nowTitle">
+            <header class="panel-header">
+              <div><h2 id="nowTitle">Working now</h2><p>The work I am actively moving forward.</p></div>
+            </header>
+            <div class="task-list task-list-now" id="todayTasks"></div>
+          </section>
+
+          <section class="work-panel attention-panel" aria-labelledby="blockedTitle">
+            <header class="panel-header">
+              <div><h2 id="blockedTitle">Needs attention</h2><p>Blockers stay visible, but they do not take over the page.</p></div>
+              <span class="count-badge" id="blockedLaneCount">0</span>
+            </header>
+            <div class="task-list" id="blockedTasks"></div>
+          </section>
+
+          <details class="next-panel">
+            <summary><span><strong>Up next</strong><small>Planned work that is not active yet</small></span><span class="count-badge" id="nextCount">0</span></summary>
+            <div class="task-list" id="nextTasks"></div>
+          </details>
+        </div>
+
+        <aside class="board-rail">
+          <section class="work-panel supervisor-panel" aria-labelledby="supervisorNotesTitle">
+            <header class="panel-header">
+              <div><h2 id="supervisorNotesTitle">Supervisor notes</h2><p>Feedback from people viewing this board.</p></div>
+              <div class="panel-header-actions">
+                <span class="count-badge" id="supervisorNoteCount">0</span>
+                <button class="mini-button" id="addSupervisorNoteButton" type="button">Add note</button>
+              </div>
+            </header>
+            <p class="identity-notice">Names are typed by the author and are not verified yet.</p>
+            <div class="supervisor-note-list" id="supervisorNotes"></div>
+          </section>
+
+          <details class="work-panel supervisor-game-panel" id="supervisorGamePanel">
+            <summary>
+              <span><strong>Prove You Are the Best Supervisor</strong><small>A very serious test of leadership.</small></span>
+              <span class="game-trophy" aria-hidden="true">★</span>
+            </summary>
+            <div class="supervisor-game-body">
+              <div class="game-score-line"><span class="game-stats"><span>Score <strong id="gameScore">0</strong></span><span>Level <strong id="gameLevel">1</strong></span></span><span id="gameStatus" aria-live="polite">Tap short · hold high · stay low</span></div>
+              <canvas id="gameCanvas" width="320" height="150" tabindex="0" aria-label="Supervisor Sprint game. Tap Space or the canvas for a short jump. Hold for a high jump. Stay low under overhead blockers."></canvas>
+              <button class="mini-button game-start-button" id="gameStartButton" type="button">Start with short jump</button>
+              <form class="game-score-form" id="gameScoreForm" hidden>
+                <p>You scored <strong id="gameFinalScore">0</strong>. Claim your place.</p>
+                <div><label>Your name<input id="gamePlayerName" name="name" required maxlength="40" autocomplete="name" /></label><button class="mini-button mini-button-primary" type="submit">Post score</button></div>
+              </form>
+              <section class="game-leaderboard" aria-labelledby="gameLeaderboardTitle">
+                <header><h3 id="gameLeaderboardTitle">Supervisor leaderboard</h3><span>Names are unverified</span></header>
+                <ol id="gameLeaderboard"></ol>
+              </section>
+            </div>
+          </details>
+
+          <section class="work-panel completed-panel" aria-labelledby="doneTitle">
+            <header class="panel-header">
+              <div><h2 id="doneTitle">Completed today</h2><p>The five newest outcomes from today.</p></div>
+              <span class="count-badge" id="doneCount">0</span>
+            </header>
+            <div class="task-list" id="doneTasks"></div>
+            <footer class="completed-footer">
+              <span><strong id="archiveTotal">0</strong> completed items kept</span>
+              <button class="mini-button" id="openArchiveButton" type="button">Browse archive</button>
+            </footer>
+          </section>
+        </aside>
+      </div>
+
+    </main>
+
+    <dialog class="wide-dialog" id="projectsDialog" aria-labelledby="projectsDialogTitle">
+      <div class="dialog-form">
+        <header class="dialog-header">
+          <div><p class="eyebrow">Project directory</p><h2 id="projectsDialogTitle">All projects</h2></div>
+          <button class="icon-button" type="button" data-close="projectsDialog" aria-label="Close all projects dialog">×</button>
+        </header>
+        <p class="form-notice">The heading shows only projects with unfinished work. Completed-only projects stay here.</p>
+        <div class="project-directory" id="projectDirectory"></div>
+      </div>
+    </dialog>
+
+    <dialog class="wide-dialog archive-dialog" id="archiveDialog" aria-labelledby="archiveDialogTitle">
+      <div class="dialog-form archive-dialog-body">
+        <header class="dialog-header">
+          <div><p class="eyebrow">Durable work history</p><h2 id="archiveDialogTitle">Completed archive</h2></div>
+          <button class="icon-button" type="button" data-close="archiveDialog" aria-label="Close completed archive dialog">×</button>
+        </header>
+        <div class="archive-controls">
+          <label>Search completed work<input id="archiveSearch" type="search" placeholder="Task, outcome, update, or proof" autocomplete="off" /></label>
+          <label>Project<select id="archiveProject"></select></label>
+        </div>
+        <p class="archive-result-count" id="archiveResultCount" aria-live="polite"></p>
+        <div class="archive-groups" id="archiveGroups"></div>
+      </div>
+    </dialog>
+
+    <dialog id="addTaskDialog" aria-labelledby="addTaskTitle">
+      <form id="addTaskForm" class="dialog-form">
+        <header class="dialog-header">
+          <div><p class="eyebrow">New work</p><h2 id="addTaskTitle">Add a clear outcome</h2></div>
+          <button class="icon-button" type="button" data-close="addTaskDialog" aria-label="Close add task dialog">×</button>
+        </header>
+        <label>Project<select name="projectId" id="taskProject" required></select></label>
+        <label>Task title<input name="title" required maxlength="160" /></label>
+        <label>Outcome<textarea name="outcome" required maxlength="500" rows="3"></textarea></label>
+        <label>Next action<textarea name="nextAction" required maxlength="500" rows="3"></textarea></label>
+        <div class="form-row">
+          <label>Start in<select name="status" required><option value="today">Today</option><option value="next">Next</option></select></label>
+          <label>Priority<select name="priority" required><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+          <label>Due date<input name="dueDate" type="date" /></label>
+        </div>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="addTaskDialog">Cancel</button><button class="button button-primary" type="submit">Add task</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="supervisorNoteDialog" aria-labelledby="supervisorNoteDialogTitle">
+      <form id="supervisorNoteForm" class="dialog-form">
+        <header class="dialog-header">
+          <div><p class="eyebrow">Supervisor feedback</p><h2 id="supervisorNoteDialogTitle">Leave a note</h2></div>
+          <button class="icon-button" type="button" data-close="supervisorNoteDialog" aria-label="Close supervisor note dialog">×</button>
+        </header>
+        <p class="form-notice">Your name will appear as unverified. Automatic Tailscale identity is not enabled.</p>
+        <label>Your name<input name="author" required maxlength="120" autocomplete="name" /></label>
+        <label>Comment<textarea name="comment" required maxlength="1000" rows="5"></textarea></label>
+        <label>Related work (optional)<select name="taskId" id="supervisorNoteTask"></select></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="supervisorNoteDialog">Cancel</button><button class="button button-primary" type="submit">Post note</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="addProjectDialog" aria-labelledby="addProjectTitle">
+      <form id="addProjectForm" class="dialog-form">
+        <header class="dialog-header">
+          <div><p class="eyebrow">New project</p><h2 id="addProjectTitle">Group work around an outcome</h2></div>
+          <button class="icon-button" type="button" data-close="addProjectDialog" aria-label="Close new project dialog">×</button>
+        </header>
+        <label>Project name<input name="title" required maxlength="120" /></label>
+        <label>Outcome<textarea name="outcome" required maxlength="500" rows="3"></textarea></label>
+        <label>Color<select name="color" required><option value="blue">Blue</option><option value="green">Green</option><option value="orange">Orange</option><option value="rose">Rose</option></select></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="addProjectDialog">Cancel</button><button class="button button-primary" type="submit">Create project</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="changeProjectDialog" aria-labelledby="changeProjectTitle">
+      <form id="changeProjectForm" class="dialog-form">
+        <input type="hidden" name="taskId" />
+        <header class="dialog-header">
+          <div><p class="eyebrow">Organize work</p><h2 id="changeProjectTitle">Move task to a project</h2></div>
+          <button class="icon-button" type="button" data-close="changeProjectDialog" aria-label="Close change project dialog">×</button>
+        </header>
+        <label>Project<select name="projectId" id="changeProjectSelect" required></select></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="changeProjectDialog">Cancel</button><button class="button button-primary" type="submit">Move task</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="progressDialog" aria-labelledby="progressTitle">
+      <form id="progressForm" class="dialog-form">
+        <input type="hidden" name="taskId" />
+        <header class="dialog-header"><div><p class="eyebrow">Progress signal</p><h2 id="progressTitle">Record what changed</h2></div><button class="icon-button" type="button" data-close="progressDialog" aria-label="Close progress dialog">×</button></header>
+        <label>What changed<textarea name="text" required maxlength="500" rows="4"></textarea></label>
+        <label>Next action<textarea name="nextAction" required maxlength="500" rows="3"></textarea></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="progressDialog">Cancel</button><button class="button button-primary" type="submit">Save progress</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="blockDialog" aria-labelledby="blockTitle">
+      <form id="blockForm" class="dialog-form">
+        <input type="hidden" name="taskId" />
+        <header class="dialog-header"><div><p class="eyebrow">Escalate early</p><h2 id="blockTitle">Name the blocker and the ask</h2></div><button class="icon-button" type="button" data-close="blockDialog" aria-label="Close blocker dialog">×</button></header>
+        <label>What is blocking you?<textarea name="reason" required maxlength="500" rows="3"></textarea></label>
+        <label>What help do you need?<textarea name="ask" required maxlength="500" rows="3"></textarea></label>
+        <label>Next action after help<textarea name="nextAction" required maxlength="500" rows="3"></textarea></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="blockDialog">Cancel</button><button class="button button-danger" type="submit">Raise blocker</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="proofDialog" aria-labelledby="proofTitle">
+      <form id="proofForm" class="dialog-form">
+        <input type="hidden" name="taskId" />
+        <header class="dialog-header"><div><p class="eyebrow">Evidence</p><h2 id="proofTitle">Attach proof</h2></div><button class="icon-button" type="button" data-close="proofDialog" aria-label="Close proof dialog">×</button></header>
+        <label>Label<input name="label" required maxlength="120" placeholder="PR, test report, screenshot, notes" /></label>
+        <label>HTTP or HTTPS link<input name="url" type="url" required maxlength="2000" placeholder="https://" /></label>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="proofDialog">Cancel</button><button class="button button-primary" type="submit">Attach proof</button></footer>
+      </form>
+    </dialog>
+
+    <dialog id="dailyDialog" aria-labelledby="dailyTitle">
+      <div class="dialog-form">
+        <header class="dialog-header"><div><p class="eyebrow">Human-readable</p><h2 id="dailyTitle">Daily update</h2></div><button class="icon-button" type="button" data-close="dailyDialog" aria-label="Close daily update dialog">×</button></header>
+        <pre class="daily-copy" id="dailyCopy"></pre>
+        <footer class="dialog-actions"><button class="button button-quiet" type="button" data-close="dailyDialog">Close</button><button class="button button-primary" id="copyDailyButton" type="button">Copy text</button></footer>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

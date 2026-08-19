@@ -1,0 +1,37 @@
+# Keeps Fieldboard running as a small, always-on service.
+services:
+  fieldboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fieldboard
+    restart: unless-stopped
+    init: true
+    # Run as your own host user so the mounted ./data files stay owner-writable.
+    # Set UID/GID in a .env file or the shell (e.g. `UID=$(id -u) GID=$(id -g)`);
+    # defaults suit the common single-user Linux case.
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp
+    environment:
+      BOARD_HOST: 0.0.0.0
+      BOARD_PORT: "4178"
+      BOARD_DATA_FILE: /app/data/board.json
+      BOARD_ASSET_DIR: /app/dist
+    ports:
+      - "127.0.0.1:4178:4178"
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4178/health').then((response) => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1));"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
